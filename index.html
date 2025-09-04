@@ -1,0 +1,1951 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Excelência Lingerie João Pessoa - Sistema de Controle de Vendas e Metas</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --primary: #FFD700; /* Dourado */
+            --secondary: #B8860B; /* Dourado mais escuro */
+            --success: #333333; /* Cinza escuro para harmonizar */
+            --light: #FFFFFF; /* Branco */
+            --dark: #000000; /* Preto */
+            --danger: #e63946; /* Vermelho para ações de risco */
+            --warning: #fca311; /* Amarelo para avisos */
+            /* Gradiente para as bordas */
+            --border-gradient: linear-gradient(to right, var(--dark) 0%, var(--primary) 50%, var(--danger) 100%);
+        }
+        
+        body {
+            background-color: #f5f7fb;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .main-content {
+            padding: 20px;
+            padding-top: 80px;
+        }
+        
+        .navbar {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .card {
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+            border: none;
+        }
+        
+        .card-header {
+            background-color: white;
+            border-bottom: 1px solid #eaeaea;
+            font-weight: 600;
+            padding: 15px 20px;
+            border-radius: 10px 10px 0 0 !important;
+        }
+        
+        .stats-card {
+            text-align: center;
+            padding: 20px;
+            /* Aplica o gradiente na borda */
+            border: 3px solid transparent; /* Necessário para border-image funcionar */
+            border-image: var(--border-gradient) 1; /* Aplica o gradiente */
+            border-image-slice: 1; /* Garante que o gradiente preencha a borda */
+            border-radius: 10px; /* Mantém o raio da borda */
+        }
+        
+        .stats-card i {
+            font-size: 2rem;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+        
+        .stats-card h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+        
+        .stats-card p {
+            color: #6c757d;
+            margin-bottom: 0;
+        }
+        
+        /* Regra para arredondar botões, cards e inputs */
+        .btn, .form-control, .form-select, .list-group-item {
+            border-radius: 8px !important;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            border-color: var(--primary);
+            color: black;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--secondary);
+            border-color: var(--secondary);
+            color: white;
+        }
+        
+        .table th {
+            font-weight: 600;
+        }
+        
+        .progress {
+            height: 10px;
+            border-radius: 5px;
+        }
+        
+        .filter-section {
+            background-color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .config-card {
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .config-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .backup-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #6c757d;
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #ced4da;
+        }
+        
+        .input-group-calculator {
+            width: 40px;
+        }
+        
+        .calculator-btn {
+            border-top-left-radius: 0;
+            border-bottom-left-radius: 0;
+            height: 100%;
+        }
+        
+        .calculator-modal .btn-group {
+            width: 100%;
+        }
+        
+        .calculator-modal .btn-group .btn {
+            flex: 1;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-bottom: 20px;
+        }
+        
+        /* Estilos do novo menu superior */
+        .menu-top {
+            margin-top: 80px;
+            padding: 10px 0;
+            background-color: #ffffff;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .menu-card {
+            text-align: center;
+            padding: 15px;
+            border-radius: 10px;
+            transition: all 0.3s;
+            cursor: pointer;
+            text-decoration: none;
+            color: var(--dark);
+            /* Aplica o gradiente na borda */
+            border: 3px solid transparent; /* Necessário para border-image funcionar */
+            border-image: var(--border-gradient) 1; /* Aplica o gradiente */
+            border-image-slice: 1; /* Garante que o gradiente preencha a borda */
+        }
+        
+        .menu-card:hover {
+            background-color: #f0f0f0;
+            border-color: var(--primary); /* A borda ainda pode mudar no hover */
+            transform: translateY(-3px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            border-image: var(--border-gradient) 1; /* Mantém o gradiente no hover */
+        }
+        
+        .menu-card.active {
+            background-color: var(--primary);
+            color: black;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            border-color: var(--primary);
+            border-image: var(--border-gradient) 1; /* Mantém o gradiente para ativo */
+        }
+        
+        .menu-card.active i, .menu-card.active h5 {
+            color: black;
+        }
+        
+        .menu-card i {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+            color: var(--primary);
+        }
+        
+        .menu-card h5 {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 0;
+        }
+        
+        /* Classe para impressão */
+        @media print {
+            body > *:not(#dashboardSection) {
+                display: none !important;
+            }
+            #dashboardSection {
+                display: block !important;
+            }
+            #dashboardSection .d-flex.justify-content-between.align-items-center.mb-4 {
+                display: block !important;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                padding-top: 20px;
+            }
+            .menu-top {
+                margin-top: 60px;
+            }
+            .backup-actions {
+                flex-direction: column;
+            }
+            .input-group-calculator {
+                width: 100%;
+                margin-top: 5px;
+            }
+            .calculator-btn {
+                border-radius: 0.375rem;
+                margin-top: 5px;
+                width: 100%;
+            }
+            .chart-container {
+                height: 250px;
+            }
+        }
+
+        .report-to-export {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light fixed-top">
+        <div class="container-fluid">
+            <a class="navbar-brand ms-3" href="#" id="dashboardBrandLink">
+                <i class="fas fa-chart-line me-2"></i>Excelência Lingerie João Pessoa
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+        </div>
+    </nav>
+
+    <div class="menu-top">
+        <div class="container-fluid">
+            <div class="row text-center">
+                <div class="col-6 col-md-2 mb-2">
+                    <a href="#" class="menu-card d-block" id="dashboardLink">
+                        <i class="fas fa-home"></i>
+                        <h5>Dashboard</h5>
+                    </a>
+                </div>
+                <div class="col-6 col-md-2 mb-2">
+                    <a href="#" class="menu-card d-block" id="vendedorasLink">
+                        <i class="fas fa-users"></i>
+                        <h5>Vendedoras</h5>
+                    </a>
+                </div>
+                <div class="col-6 col-md-2 mb-2">
+                    <a href="#" class="menu-card d-block" id="vendasLink">
+                        <i class="fas fa-shopping-cart"></i>
+                        <h5>Vendas</h5>
+                    </a>
+                </div>
+                <div class="col-6 col-md-2 mb-2">
+                    <a href="#" class="menu-card d-block" id="relatoriosLink">
+                        <i class="fas fa-chart-bar"></i>
+                        <h5>Relatórios</h5>
+                    </a>
+                </div>
+                <div class="col-6 col-md-2 mb-2">
+                    <a href="#" class="menu-card d-block" id="configuracoesLink">
+                        <i class="fas fa-cog"></i>
+                        <h5>Configurações</h5>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="main-content">
+        <div id="dashboardSection">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="mb-0">Dashboard</h2>
+                <div class="d-flex align-items-center">
+                    <select class="form-select me-2" id="periodFilter">
+                        <option value="day">Hoje</option>
+                        <option value="week">Esta Semana</option>
+                        <option value="month" selected>Este Mês</option>
+                        <option value="year">Este Ano</option>
+                    </select>
+                    <button class="btn btn-danger" id="exportDashboardPdf">
+                        <i class="fas fa-file-pdf"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="card stats-card">
+                        <i class="fas fa-money-bill-wave"></i>
+                        <h2 id="valorLiquido">R$ 0,00</h2>
+                        <p>Valor Líquido Faturado</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card stats-card">
+                        <i class="fas fa-store"></i>
+                        <h2 id="valorConsignado">R$ 0,00</h2>
+                        <p>Vendas no Consignado</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card stats-card">
+                        <i class="fas fa-bullseye"></i>
+                        <h2 id="metaAtingida">0%</h2>
+                        <p>Meta Atingida</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card stats-card">
+                        <i class="fas fa-shopping-bag"></i>
+                        <h2 id="pecasFaturadas">0</h2>
+                        <p>Peças Faturadas</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-4">
+                <div class="col-md-8">
+                    <div class="card">
+                        <div class="card-header">
+                            Desempenho das Vendedoras
+                        </div>
+                        <div class="card-body">
+                            <div id="emptyDesempenho" class="empty-state">
+                                <i class="fas fa-chart-bar"></i>
+                                <h4>Nenhum dado disponível</h4>
+                                <p>Adicione vendedoras e vendas para ver os relatórios de desempenho.</p>
+                            </div>
+                            <div class="table-responsive d-none" id="tableDesempenho">
+                                <table class="table table-hover" id="desempenhoTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Vendedora</th>
+                                            <th>Meta</th>
+                                            <th>Alcançado</th>
+                                            <th>Progresso</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card mt-4">
+                        <div class="card-header">
+                            Gráfico de Desempenho
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="desempenhoChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-header">
+                            Resumo do Mês
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Vendas Efetuadas
+                                    <span class="badge bg-primary rounded-pill" id="vendasEfetuadas">0</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Peças Faturadas
+                                    <span class="badge bg-primary rounded-pill" id="totalPecas">0</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Venda Média Líquida
+                                    <span class="badge bg-success rounded-pill" id="vendaMedia">R$ 0,00</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Itens por Venda
+                                    <span class="badge bg-info rounded-pill" id="itensPorVenda">0,0</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Preço Médio
+                                    <span class="badge bg-warning rounded-pill" id="precoMedio">R$ 0,00</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Ticket Médio
+                                    <span class="badge bg-secondary rounded-pill" id="ticketMedio">R$ 0,00</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="card mt-4">
+                        <div class="card-header">
+                            Distribuição de Vendas
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="distribuicaoChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="vendedorasSection" style="display: none;">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="mb-0">Gerenciar Vendedoras</h2>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addVendedoraModal">
+                    <i class="fas fa-plus me-1"></i> Nova Vendedora
+                </button>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    Lista de Vendedoras
+                </div>
+                <div class="card-body">
+                    <div id="emptyVendedoras" class="empty-state">
+                        <i class="fas fa-users"></i>
+                        <h4>Nenhuma vendedora cadastrada</h4>
+                        <p>Adicione sua primeira vendedora para começar.</p>
+                    </div>
+                    <div class="table-responsive d-none" id="tableVendedoras">
+                        <table class="table table-hover" id="vendedorasTable">
+                            <thead>
+                                <tr>
+                                    <th>Nome</th>
+                                    <th>Meta Mensal</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="vendasSection" style="display: none;">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="mb-0">Registrar Vendas</h2>
+                <div>
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addVendaModal" id="btnNovaVenda">
+                        <i class="fas fa-plus me-1"></i> Nova Venda
+                    </button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    Vendas Registradas
+                </div>
+                <div class="card-body">
+                    <div id="emptyVendas" class="empty-state">
+                        <i class="fas fa-shopping-cart"></i>
+                        <h4>Nenhuma venda registrada</h4>
+                        <p>Registre sua primeira venda para começar.</p>
+                    </div>
+                    <div class="table-responsive d-none" id="tableVendas">
+                        <table class="table table-hover" id="vendasTable">
+                            <thead>
+                                <tr>
+                                    <th>Data</th>
+                                    <th>Vendedora</th>
+                                    <th>Valor Líquido</th>
+                                    <th>Consignado</th>
+                                    <th>Peças</th>
+                                    <th>Atendimentos</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="relatoriosSection" style="display: none;">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="mb-0">Relatórios</h2>
+                <div>
+                    <button class="btn btn-danger" id="exportRelatoriosPdf">
+                        <i class="fas fa-file-pdf me-1"></i> Exportar PDF
+                    </button>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="mb-3">
+                            <label class="form-label">Vendedora</label>
+                            <select class="form-select" id="filtroVendedora">
+                                <option value="todas" selected>Todas</option>
+                                </select>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="mb-3">
+                            <label class="form-label">Período</label>
+                            <select class="form-select" id="filtroPeriodo">
+                                <option value="all">Todas</option>
+                                <option value="day">Hoje</option>
+                                <option value="week">Semana</option>
+                                <option value="month">Mês</option>
+                                <option value="year">Ano</option>
+                                <option value="custom">Personalizado</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="mb-3">
+                            <label class="form-label">Data Início</label>
+                            <input type="date" class="form-control" id="dataInicio">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="mb-3">
+                            <label class="form-label">Data Fim</label>
+                            <input type="date" class="form-control" id="dataFim">
+                        </div>
+                    </div>
+                </div>
+                <div class="text-end">
+                    <button class="btn btn-primary" id="aplicarFiltro">
+                        <i class="fas fa-filter me-1"></i> Filtrar
+                    </button>
+                </div>
+            </div>
+
+            <div id="relatorioToExport" class="report-to-export">
+                <div class="card">
+                    <div class="card-header">
+                        Relatório de Desempenho
+                        <div id="relatorioPeriodo" class="text-muted small"></div>
+                    </div>
+                    <div class="card-body">
+                        <div id="emptyRelatorios" class="empty-state">
+                            <i class="fas fa-chart-pie"></i>
+                            <h4>Nenhum dado disponível</h4>
+                            <p>Adicione vendedoras e vendas para gerar relatórios.</p>
+                        </div>
+                        <div class="table-responsive d-none" id="tableRelatorios">
+                            <table class="table table-hover" id="reportTable">
+                                <thead>
+                                    <tr>
+                                        <th>Vendedora</th>
+                                        <th>Meta</th>
+                                        <th>Valor Líquido</th>
+                                        <th>Consignado</th>
+                                        <th>Total</th>
+                                        <th>Meta Alcançada</th>
+                                        <th>Vendas</th>
+                                        <th>Peças</th>
+                                        <th>Atendimentos</th>
+                                        <th>Venda Média</th>
+                                        <th>Itens/Venda</th>
+                                        <th>Preço Médio</th>
+                                        <th>Ticket Médio</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card mt-4">
+                    <div class="card-header">
+                        Gráficos de Desempenho
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6" id="chart-container-desempenho">
+                                <div class="chart-container">
+                                    <canvas id="relatorioDesempenhoChart"></canvas>
+                                </div>
+                            </div>
+                            <div class="col-md-6" id="chart-container-distribuicao">
+                                <div class="chart-container">
+                                    <canvas id="relatorioDistribuicaoChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="configuracoesSection" style="display: none;">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="mb-0">Configurações</h2>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card config-card" data-bs-toggle="modal" data-bs-target="#backupModal">
+                        <div class="card-body text-center">
+                            <i class="fas fa-database fa-3x mb-3 text-primary"></i>
+                            <h5 class="card-title">Backup de Dados</h5>
+                            <p class="card-text">Faça backup ou restaure os dados do sistema</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="addVendedoraModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Adicionar Vendedora</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="formVendedora">
+                        <input type="hidden" id="vendedoraId">
+                        <div class="mb-3">
+                            <label class="form-label">Nome Completo</label>
+                            <input type="text" class="form-control" id="vendedoraNome" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Meta Mensal (R$)</label>
+                            <input type="number" class="form-control" id="vendedoraMeta" required min="0" step="0.01">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" id="salvarVendedora">Salvar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="addVendaModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Registrar Venda</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="formVenda">
+                        <input type="hidden" id="vendaId">
+                        <div class="mb-3">
+                            <label class="form-label">Data</label>
+                            <input type="date" class="form-control" id="vendaData" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Vendedora</label>
+                            <select class="form-select" id="vendaVendedora" required>
+                                <option value="" selected>Selecione...</option>
+                                </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Valor Líquido Faturado (R$)</label>
+                            <div class="input-group">
+                                <input type="number" step="0.01" class="form-control" id="vendaValorLiquido" required min="0">
+                                <button type="button" class="btn btn-outline-secondary calculator-btn" data-field="vendaValorLiquido">
+                                    <i class="fas fa-calculator"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Vendas no Consignado (R$)</label>
+                            <div class="input-group">
+                                <input type="number" step="0.01" class="form-control" id="vendaConsignado" required min="0">
+                                <button type="button" class="btn btn-outline-secondary calculator-btn" data-field="vendaConsignado">
+                                    <i class="fas fa-calculator"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Quantidade de Peças Faturadas</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control" id="vendaPecas" required min="1">
+                                <button type="button" class="btn btn-outline-secondary calculator-btn" data-field="vendaPecas">
+                                    <i class="fas fa-calculator"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Quantidade de Atendimentos</label>
+                            <input type="number" class="form-control" id="vendaAtendimentos" required min="1" value="1">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" id="salvarVenda">Salvar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="calculatorModal" tabindex="-1">
+        <div class="modal-dialog modal-sm">
+            <div class="modal-content calculator-modal">
+                <div class="modal-header">
+                    <h5 class="modal-title">Calculadora</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <input type="text" class="form-control text-end" id="calculatorDisplay" readonly>
+                    </div>
+                    <div class="mb-2">
+                        <div class="btn-group mb-1">
+                            <button type="button" class="btn btn-outline-secondary" data-calc="7">7</button>
+                            <button type="button" class="btn btn-outline-secondary" data-calc="8">8</button>
+                            <button type="button" class="btn btn-outline-secondary" data-calc="9">9</button>
+                            <button type="button" class="btn btn-outline-danger" data-calc="clear">C</button>
+                        </div>
+                        <div class="btn-group mb-1">
+                            <button type="button" class="btn btn-outline-secondary" data-calc="4">4</button>
+                            <button type="button" class="btn btn-outline-secondary" data-calc="5">5</button>
+                            <button type="button" class="btn btn-outline-secondary" data-calc="6">6</button>
+                            <button type="button" class="btn btn-outline-secondary" data-calc="+">+</button>
+                        </div>
+                        <div class="btn-group mb-1">
+                            <button type="button" class="btn btn-outline-secondary" data-calc="1">1</button>
+                            <button type="button" class="btn btn-outline-secondary" data-calc="2">2</button>
+                            <button type="button" class="btn btn-outline-secondary" data-calc="3">3</button>
+                            <button type="button" class="btn btn-outline-secondary" data-calc="-">-</button>
+                        </div>
+                        <div class="btn-group mb-1">
+                            <button type="button" class="btn btn-outline-secondary" data-calc="0">0</button>
+                            <button type="button" class="btn btn-outline-secondary" data-calc=".">.</button>
+                            <button type="button" class="btn btn-outline-primary" data-calc="calculate">=</button>
+                            <button type="button" class="btn btn-outline-secondary" data-calc="*">*</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                    <button type="button" class="btn btn-primary" id="applyCalculatorResult">Aplicar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="backupModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Backup de Dados</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-4">
+                        <h6>Fazer Backup</h6>
+                        <p>Exporte todos os dados do sistema para um arquivo JSON.</p>
+                        <button class="btn btn-primary" id="exportBackup">
+                            <i class="fas fa-download me-1"></i> Exportar Dados
+                        </button>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div>
+                        <h6>Restaurar Backup</h6>
+                        <p>Importe dados de um arquivo JSON previamente exportado.</p>
+                        <div class="mb-3">
+                            <label for="backupFile" class="form-label">Selecionar arquivo de backup</label>
+                            <input class="form-control" type="file" id="backupFile" accept=".json">
+                        </div>
+                        <button class="btn btn-success" id="importBackup">
+                            <i class="fas fa-upload me-1"></i> Importar Dados
+                        </button>
+                    </div>
+                    
+                    <div class="alert alert-warning mt-3" role="alert">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        A importação de dados substituirá todos os dados atuais do sistema.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="confirmDeleteModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirmar Exclusão</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p id="deleteMessage">Tem certeza que deseja excluir este item? Esta ação não pode ser desfeita.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-danger" id="confirmDelete">Excluir</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Inicialização e variáveis globais
+        let vendedoras = JSON.parse(localStorage.getItem('vendedoras')) || [];
+        let vendas = JSON.parse(localStorage.getItem('vendas')) || [];
+        let itemParaExcluir = null;
+        let tipoItemParaExcluir = '';
+        let dadosFiltrados = [];
+        let currentCalculatorField = '';
+        let calculatorValue = '';
+        let desempenhoChart = null;
+        let distribuicaoChart = null;
+        let relatorioDesempenhoChart = null;
+        let relatorioDistribuicaoChart = null;
+
+        // Funções utilitárias
+        function formatarData(data) {
+            return data.toISOString().split('T')[0];
+        }
+        
+        function formatarMoeda(valor) {
+            return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valor);
+        }
+
+        function obterVendedoraPorId(id) {
+            return vendedoras.find(v => v.id === id);
+        }
+
+        function calcularDesempenhoVendedoras(vendasFiltradas = vendas) {
+            const desempenho = [];
+            
+            const vendedorasParaRelatorio = document.getElementById('filtroVendedora').value === 'todas' ? vendedoras : vendedoras.filter(v => v.id === document.getElementById('filtroVendedora').value);
+            
+            const vendedorasComVendas = {};
+
+            vendasFiltradas.forEach(venda => {
+                vendedorasComVendas[venda.vendedoraId] = true;
+            });
+
+            vendedorasParaRelatorio.forEach(vendedora => {
+                if (vendedorasComVendas[vendedora.id] || document.getElementById('filtroPeriodo').value === 'all') {
+                    const vendasVendedora = vendasFiltradas.filter(v => v.vendedoraId === vendedora.id);
+                    
+                    const totalValorLiquido = vendasVendedora.reduce((acc, v) => acc + v.valorLiquido, 0);
+                    const totalConsignado = vendasVendedora.reduce((acc, v) => acc + v.consignado, 0);
+                    const totalVendas = vendasVendedora.length;
+                    const totalPecas = vendasVendedora.reduce((acc, v) => acc + v.pecas, 0);
+                    const totalAtendimentos = vendasVendedora.reduce((acc, v) => acc + v.atendimentos, 0);
+                    
+                    const metaAtingida = vendedora.meta > 0 ? (totalValorLiquido / vendedora.meta) * 100 : 0;
+                    const vendaMedia = totalVendas > 0 ? totalValorLiquido / totalVendas : 0;
+                    const itensPorVenda = totalVendas > 0 ? totalPecas / totalVendas : 0;
+                    const precoMedio = totalPecas > 0 ? totalValorLiquido / totalPecas : 0;
+                    const ticketMedio = totalAtendimentos > 0 ? (totalValorLiquido + totalConsignado) / totalAtendimentos : 0;
+                    
+                    desempenho.push({
+                        id: vendedora.id,
+                        nome: vendedora.nome,
+                        meta: vendedora.meta,
+                        valorLiquido: totalValorLiquido,
+                        consignado: totalConsignado,
+                        total: totalValorLiquido + totalConsignado,
+                        metaAtingida: metaAtingida,
+                        vendas: totalVendas,
+                        pecas: totalPecas,
+                        atendimentos: totalAtendimentos,
+                        vendaMedia: vendaMedia,
+                        itensPorVenda: itensPorVenda,
+                        precoMedio: precoMedio,
+                        ticketMedio: ticketMedio
+                    });
+                }
+            });
+
+            return desempenho;
+        }
+
+        function atualizarDashboard() {
+            const hoje = new Date();
+            let vendasFiltradas;
+            const periodo = document.getElementById('periodFilter').value;
+
+            switch (periodo) {
+                case 'day':
+                    vendasFiltradas = vendas.filter(v => {
+                        const dataVenda = new Date(v.data + 'T00:00:00');
+                        return dataVenda.getFullYear() === hoje.getFullYear() && dataVenda.getMonth() === hoje.getMonth() && dataVenda.getDate() === hoje.getDate();
+                    });
+                    break;
+                case 'week':
+                    const diaSemana = hoje.getDay();
+                    const primeiroDiaSemana = new Date(hoje);
+                    primeiroDiaSemana.setDate(hoje.getDate() - (diaSemana === 0 ? 6 : diaSemana - 1));
+                    primeiroDiaSemana.setHours(0, 0, 0, 0);
+                    const ultimoDiaSemana = new Date(primeiroDiaSemana);
+                    ultimoDiaSemana.setDate(primeiroDiaSemana.getDate() + 6);
+                    ultimoDiaSemana.setHours(23, 59, 59, 999);
+                    vendasFiltradas = vendas.filter(v => {
+                        const dataVenda = new Date(v.data + 'T00:00:00');
+                        return dataVenda >= primeiroDiaSemana && dataVenda <= ultimoDiaSemana;
+                    });
+                    break;
+                case 'month':
+                    vendasFiltradas = vendas.filter(v => {
+                        const dataVenda = new Date(v.data + 'T00:00:00');
+                        return dataVenda.getFullYear() === hoje.getFullYear() && dataVenda.getMonth() === hoje.getMonth();
+                    });
+                    break;
+                case 'year':
+                    vendasFiltradas = vendas.filter(v => {
+                        const dataVenda = new Date(v.data + 'T00:00:00');
+                        return dataVenda.getFullYear() === hoje.getFullYear();
+                    });
+                    break;
+                default:
+                    vendasFiltradas = vendas;
+                    break;
+            }
+
+            const totalValorLiquido = vendasFiltradas.reduce((acc, v) => acc + v.valorLiquido, 0);
+            const totalConsignado = vendasFiltradas.reduce((acc, v) => acc + v.consignado, 0);
+            const totalPecas = vendasFiltradas.reduce((acc, v) => acc + v.pecas, 0);
+            const metaTotal = vendedoras.reduce((acc, v) => acc + v.meta, 0);
+            const metaAtingida = metaTotal > 0 ? (totalValorLiquido / metaTotal) * 100 : 0;
+
+            document.getElementById('valorLiquido').textContent = formatarMoeda(totalValorLiquido);
+            document.getElementById('valorConsignado').textContent = formatarMoeda(totalConsignado);
+            document.getElementById('metaAtingida').textContent = `${metaAtingida.toFixed(1)}%`;
+            document.getElementById('pecasFaturadas').textContent = totalPecas;
+
+            const totalVendas = vendasFiltradas.length;
+            const totalAtendimentos = vendasFiltradas.reduce((acc, v) => acc + v.atendimentos, 0);
+
+            const vendaMedia = totalVendas > 0 ? totalValorLiquido / totalVendas : 0;
+            const itensPorVenda = totalVendas > 0 ? totalPecas / totalVendas : 0;
+            const precoMedio = totalPecas > 0 ? totalValorLiquido / totalPecas : 0;
+            const ticketMedio = totalAtendimentos > 0 ? (totalValorLiquido + totalConsignado) / totalAtendimentos : 0;
+
+            document.getElementById('vendasEfetuadas').textContent = totalVendas;
+            document.getElementById('totalPecas').textContent = totalPecas;
+            document.getElementById('vendaMedia').textContent = formatarMoeda(vendaMedia);
+            document.getElementById('itensPorVenda').textContent = itensPorVenda.toFixed(1);
+            document.getElementById('precoMedio').textContent = formatarMoeda(precoMedio);
+            document.getElementById('ticketMedio').textContent = formatarMoeda(ticketMedio);
+
+            const desempenho = calcularDesempenhoVendedoras(vendasFiltradas);
+            const tableBody = document.querySelector('#desempenhoTable tbody');
+            tableBody.innerHTML = '';
+
+            if (desempenho.length > 0) {
+                document.getElementById('emptyDesempenho').classList.add('d-none');
+                document.getElementById('tableDesempenho').classList.remove('d-none');
+
+                desempenho.forEach(d => {
+                    const progressoClass = d.metaAtingida >= 100 ? 'bg-success' : d.metaAtingida >= 70 ? 'bg-primary' : d.metaAtingida >= 50 ? 'bg-warning' : 'bg-danger';
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${d.nome}</td>
+                        <td>${formatarMoeda(d.meta)}</td>
+                        <td>${formatarMoeda(d.valorLiquido)}</td>
+                        <td>
+                            <div class="progress">
+                                <div class="progress-bar ${progressoClass}" role="progressbar" style="width: ${Math.min(d.metaAtingida, 100)}%;" aria-valuenow="${d.metaAtingida}" aria-valuemin="0" aria-valuemax="100">
+                                    ${d.metaAtingida.toFixed(1)}%
+                                </div>
+                            </div>
+                        </td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+            } else {
+                document.getElementById('emptyDesempenho').classList.remove('d-none');
+                document.getElementById('tableDesempenho').classList.add('d-none');
+            }
+            atualizarGraficosDashboard(desempenho);
+        }
+
+        function atualizarGraficosDashboard(desempenho) {
+            const ctxDesempenho = document.getElementById('desempenhoChart').getContext('2d');
+            if (desempenhoChart) {
+                desempenhoChart.destroy();
+            }
+
+            if (desempenho.length > 0) {
+                desempenhoChart = new Chart(ctxDesempenho, {
+                    type: 'bar',
+                    data: {
+                        labels: desempenho.map(d => d.nome),
+                        datasets: [
+                            {
+                                label: 'Meta',
+                                data: desempenho.map(d => d.meta),
+                                backgroundColor: 'rgba(255, 215, 0, 0.5)',
+                                borderColor: 'rgba(255, 215, 0, 1)',
+                                borderWidth: 1
+                            },
+                            {
+                                label: 'Valor Líquido',
+                                data: desempenho.map(d => d.valorLiquido),
+                                backgroundColor: 'rgba(184, 134, 11, 0.5)',
+                                borderColor: 'rgba(184, 134, 11, 1)',
+                                borderWidth: 1
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: function(value) {
+                                        return 'R$ ' + value.toLocaleString('pt-BR', {maximumFractionDigits: 0});
+                                    }
+                                }
+                            }
+                        },
+                        plugins: {
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return context.dataset.label + ': ' + formatarMoeda(context.raw);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            const ctxDistribuicao = document.getElementById('distribuicaoChart').getContext('2d');
+            if (distribuicaoChart) {
+                distribuicaoChart.destroy();
+            }
+
+            if (desempenho.length > 0) {
+                const totalVendas = desempenho.reduce((acc, d) => acc + d.valorLiquido, 0);
+                if (totalVendas > 0) {
+                    distribuicaoChart = new Chart(ctxDistribuicao, {
+                        type: 'pie',
+                        data: {
+                            labels: desempenho.map(d => d.nome),
+                            datasets: [{
+                                data: desempenho.map(d => d.valorLiquido),
+                                backgroundColor: [
+                                    'rgba(255, 215, 0, 0.7)',
+                                    'rgba(184, 134, 11, 0.7)',
+                                    'rgba(0, 0, 0, 0.7)',
+                                    'rgba(230, 57, 70, 0.7)',
+                                    'rgba(111, 66, 193, 0.7)',
+                                    'rgba(32, 201, 151, 0.7)',
+                                    'rgba(250, 176, 5, 0.7)'
+                                ],
+                                borderWidth: 1
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                tooltip: {
+                                    callbacks: {
+                                        label: function(context) {
+                                            const value = context.raw;
+                                            const percentage = ((value / totalVendas) * 100).toFixed(1);
+                                            return `${context.label}: ${formatarMoeda(value)} (${percentage}%)`;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+            }
+        }
+
+        function atualizarListaVendedoras() {
+            const tableBody = document.querySelector('#vendedorasTable tbody');
+            tableBody.innerHTML = '';
+            if (vendedoras.length > 0) {
+                document.getElementById('emptyVendedoras').classList.add('d-none');
+                document.getElementById('tableVendedoras').classList.remove('d-none');
+                vendedoras.forEach(vendedora => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${vendedora.nome}</td>
+                        <td>${formatarMoeda(vendedora.meta)}</td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary me-1 edit-vendedora" data-id="${vendedora.id}">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger delete-vendedora" data-id="${vendedora.id}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+                document.querySelectorAll('.edit-vendedora').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const id = this.getAttribute('data-id');
+                        editarVendedora(id);
+                    });
+                });
+                document.querySelectorAll('.delete-vendedora').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const id = this.getAttribute('data-id');
+                        prepararExclusaoVendedora(id);
+                    });
+                });
+            } else {
+                document.getElementById('emptyVendedoras').classList.remove('d-none');
+                document.getElementById('tableVendedoras').classList.add('d-none');
+            }
+            atualizarSelectVendedoras();
+        }
+
+        function atualizarSelectVendedoras() {
+            const selectVenda = document.getElementById('vendaVendedora');
+            const selectFiltro = document.getElementById('filtroVendedora');
+            selectVenda.innerHTML = '<option value="" selected>Selecione...</option>';
+            selectFiltro.innerHTML = '<option value="todas" selected>Todas</option>';
+            vendedoras.forEach(vendedora => {
+                const optionVenda = document.createElement('option');
+                optionVenda.value = vendedora.id;
+                optionVenda.textContent = vendedora.nome;
+                selectVenda.appendChild(optionVenda);
+                const optionFiltro = document.createElement('option');
+                optionFiltro.value = vendedora.id;
+                optionFiltro.textContent = vendedora.nome;
+                selectFiltro.appendChild(optionFiltro);
+            });
+        }
+
+        function atualizarListaVendas() {
+            const tableBody = document.querySelector('#vendasTable tbody');
+            tableBody.innerHTML = '';
+            const vendasOrdenadas = vendas.sort((a, b) => new Date(b.data) - new Date(a.data));
+            if (vendas.length > 0) {
+                document.getElementById('emptyVendas').classList.add('d-none');
+                document.getElementById('tableVendas').classList.remove('d-none');
+                vendasOrdenadas.forEach(venda => {
+                    const vendedora = obterVendedoraPorId(venda.vendedoraId);
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${venda.data}</td>
+                        <td>${vendedora ? vendedora.nome : 'Vendedora removida'}</td>
+                        <td>${formatarMoeda(venda.valorLiquido)}</td>
+                        <td>${formatarMoeda(venda.consignado)}</td>
+                        <td>${venda.pecas}</td>
+                        <td>${venda.atendimentos}</td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary me-1 edit-venda" data-id="${venda.id}">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger delete-venda" data-id="${venda.id}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+                document.querySelectorAll('.edit-venda').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const id = this.getAttribute('data-id');
+                        editarVenda(id);
+                    });
+                });
+                document.querySelectorAll('.delete-venda').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const id = this.getAttribute('data-id');
+                        prepararExclusaoVenda(id);
+                    });
+                });
+            } else {
+                document.getElementById('emptyVendas').classList.remove('d-none');
+                document.getElementById('tableVendas').classList.add('d-none');
+            }
+        }
+
+        function salvarVendedora() {
+            const id = document.getElementById('vendedoraId').value;
+            const nome = document.getElementById('vendedoraNome').value;
+            const meta = parseFloat(document.getElementById('vendedoraMeta').value);
+            if (nome && !isNaN(meta)) {
+                if (id) {
+                    const vendedoraIndex = vendedoras.findIndex(v => v.id === id);
+                    if (vendedoraIndex !== -1) {
+                        vendedoras[vendedoraIndex].nome = nome;
+                        vendedoras[vendedoraIndex].meta = meta;
+                    }
+                } else {
+                    const novaVendedora = {
+                        id: 'vendedora-' + Date.now(),
+                        nome: nome,
+                        meta: meta
+                    };
+                    vendedoras.push(novaVendedora);
+                }
+                localStorage.setItem('vendedoras', JSON.stringify(vendedoras));
+                atualizarTudo();
+                const modal = bootstrap.Modal.getInstance(document.getElementById('addVendedoraModal'));
+                modal.hide();
+            } else {
+                alert('Por favor, preencha todos os campos corretamente.');
+            }
+        }
+
+        function editarVendedora(id) {
+            const vendedora = obterVendedoraPorId(id);
+            if (vendedora) {
+                document.getElementById('vendedoraId').value = vendedora.id;
+                document.getElementById('vendedoraNome').value = vendedora.nome;
+                document.getElementById('vendedoraMeta').value = vendedora.meta;
+                const modal = new bootstrap.Modal(document.getElementById('addVendedoraModal'));
+                modal.show();
+            }
+        }
+
+        function prepararExclusaoVendedora(id) {
+            itemParaExcluir = id;
+            tipoItemParaExcluir = 'vendedora';
+            document.getElementById('deleteMessage').textContent = 'Tem certeza que deseja excluir esta vendedora? Esta ação removerá também todas as vendas associadas a ela e não pode ser desfeita.';
+            const modal = new bootstrap.Modal(document.getElementById('confirmDeleteModal'));
+            modal.show();
+        }
+
+        function salvarVenda() {
+            const id = document.getElementById('vendaId').value;
+            const data = document.getElementById('vendaData').value;
+            const vendedoraId = document.getElementById('vendaVendedora').value;
+            const valorLiquido = parseFloat(document.getElementById('vendaValorLiquido').value);
+            const consignado = parseFloat(document.getElementById('vendaConsignado').value);
+            const pecas = parseInt(document.getElementById('vendaPecas').value);
+            const atendimentos = parseInt(document.getElementById('vendaAtendimentos').value);
+
+            if (data && vendedoraId && !isNaN(valorLiquido) && !isNaN(consignado) && !isNaN(pecas) && !isNaN(atendimentos)) {
+                if (id) {
+                    const vendaIndex = vendas.findIndex(v => v.id === id);
+                    if (vendaIndex !== -1) {
+                        vendas[vendaIndex] = {
+                            id: id,
+                            data: data,
+                            vendedoraId: vendedoraId,
+                            valorLiquido: valorLiquido,
+                            consignado: consignado,
+                            pecas: pecas,
+                            atendimentos: atendimentos
+                        };
+                    }
+                } else {
+                    const novaVenda = {
+                        id: 'venda-' + Date.now(),
+                        data: data,
+                        vendedoraId: vendedoraId,
+                        valorLiquido: valorLiquido,
+                        consignado: consignado,
+                        pecas: pecas,
+                        atendimentos: atendimentos
+                    };
+                    vendas.push(novaVenda);
+                }
+                localStorage.setItem('vendas', JSON.stringify(vendas));
+                atualizarTudo();
+                const modal = bootstrap.Modal.getInstance(document.getElementById('addVendaModal'));
+                modal.hide();
+            } else {
+                alert('Por favor, preencha todos os campos corretamente.');
+            }
+        }
+
+        function editarVenda(id) {
+            const venda = vendas.find(v => v.id === id);
+            if (venda) {
+                document.getElementById('vendaId').value = venda.id;
+                document.getElementById('vendaData').value = venda.data;
+                document.getElementById('vendaVendedora').value = venda.vendedoraId;
+                document.getElementById('vendaValorLiquido').value = venda.valorLiquido;
+                document.getElementById('vendaConsignado').value = venda.consignado;
+                document.getElementById('vendaPecas').value = venda.pecas;
+                document.getElementById('vendaAtendimentos').value = venda.atendimentos;
+                const modal = new bootstrap.Modal(document.getElementById('addVendaModal'));
+                modal.show();
+            }
+        }
+
+        function prepararExclusaoVenda(id) {
+            itemParaExcluir = id;
+            tipoItemParaExcluir = 'venda';
+            document.getElementById('deleteMessage').textContent = 'Tem certeza que deseja excluir esta venda? Esta ação não pode ser desfeita.';
+            const modal = new bootstrap.Modal(document.getElementById('confirmDeleteModal'));
+            modal.show();
+        }
+
+        function confirmarExclusao() {
+            if (itemParaExcluir && tipoItemParaExcluir) {
+                if (tipoItemParaExcluir === 'vendedora') {
+                    vendas = vendas.filter(venda => venda.vendedoraId !== itemParaExcluir);
+                    vendedoras = vendedoras.filter(vendedora => vendedora.id !== itemParaExcluir);
+                } else if (tipoItemParaExcluir === 'venda') {
+                    vendas = vendas.filter(venda => venda.id !== itemParaExcluir);
+                }
+                localStorage.setItem('vendedoras', JSON.stringify(vendedoras));
+                localStorage.setItem('vendas', JSON.stringify(vendas));
+                itemParaExcluir = null;
+                tipoItemParaExcluir = '';
+                atualizarTudo();
+                const modal = bootstrap.Modal.getInstance(document.getElementById('confirmDeleteModal'));
+                modal.hide();
+            }
+        }
+
+        function exportarBackup() {
+            const dados = { vendedoras, vendas };
+            const blob = new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'backup_excelencia_lingerie.json';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importarBackup(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        const dados = JSON.parse(e.target.result);
+                        if (dados.vendedoras && dados.vendas) {
+                            vendedoras = dados.vendedoras;
+                            vendas = dados.vendas;
+                            localStorage.setItem('vendedoras', JSON.stringify(vendedoras));
+                            localStorage.setItem('vendas', JSON.stringify(vendas));
+                            atualizarTudo();
+                            alert('Dados restaurados com sucesso!');
+                            const modal = bootstrap.Modal.getInstance(document.getElementById('backupModal'));
+                            modal.hide();
+                        } else {
+                            throw new Error('Formato de arquivo inválido.');
+                        }
+                    } catch (error) {
+                        alert('Erro ao importar o arquivo: ' + error.message);
+                    }
+                };
+                reader.readAsText(file);
+            }
+        }
+
+        // --- Funções de Exportação PDF ---
+        function exportarDashboardPDF() {
+            const { jsPDF } = window.jspdf;
+            const element = document.getElementById('dashboardSection');
+            
+            // Oculta elementos que não devem aparecer no PDF
+            const buttons = element.querySelectorAll('button');
+            buttons.forEach(btn => btn.style.display = 'none');
+            
+            const selects = element.querySelectorAll('select');
+            selects.forEach(sel => sel.style.display = 'none');
+            
+            const title = element.querySelector('h2');
+            if (title) {
+                title.style.display = 'none';
+            }
+
+            html2canvas(element, { scale: 2, useCORS: true }).then(canvas => {
+                const imgData = canvas.toDataURL('image/png');
+                const pdf = new jsPDF('l', 'mm', 'a4'); // Alterado para paisagem
+                const imgWidth = 297;
+                const imgHeight = canvas.height * imgWidth / canvas.width;
+                pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
+                pdf.save('dashboard_excelencia_lingerie.pdf');
+                
+                // Restaura a visibilidade dos elementos
+                buttons.forEach(btn => btn.style.display = 'inline-block');
+                selects.forEach(sel => sel.style.display = 'inline-block');
+                if (title) {
+                    title.style.display = 'block';
+                }
+            });
+        }
+        
+        function exportarRelatoriosPDF() {
+            const { jsPDF } = window.jspdf;
+            const element = document.getElementById('relatorioToExport');
+            
+            // Oculta botões do filtro antes de capturar para o PDF
+            document.getElementById('aplicarFiltro').style.display = 'none';
+            document.getElementById('exportRelatoriosPdf').style.display = 'none';
+            document.querySelector('.filter-section').style.display = 'none';
+
+            html2canvas(element, { scale: 2, useCORS: true }).then(canvas => {
+                const imgData = canvas.toDataURL('image/png');
+                const pdf = new jsPDF('l', 'mm', 'a4'); // Alterado para paisagem
+                const imgWidth = 297;
+                const imgHeight = canvas.height * imgWidth / canvas.width;
+                pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
+                pdf.save('relatorio_excelencia_lingerie.pdf');
+                
+                // Restaura a visibilidade dos botões
+                document.getElementById('aplicarFiltro').style.display = 'inline-block';
+                document.getElementById('exportRelatoriosPdf').style.display = 'inline-block';
+                document.querySelector('.filter-section').style.display = 'block';
+            });
+        }
+        // --- Fim das Funções de Exportação PDF ---
+
+        function atualizarTudo() {
+            atualizarDashboard();
+            atualizarListaVendedoras();
+            atualizarListaVendas();
+            atualizarRelatorios();
+        }
+
+        // Funções para a seção de relatórios
+        function filtrarRelatorios() {
+            const vendedoraId = document.getElementById('filtroVendedora').value;
+            const periodo = document.getElementById('filtroPeriodo').value;
+            const dataInicio = document.getElementById('dataInicio').value;
+            const dataFim = document.getElementById('dataFim').value;
+            const relatorioPeriodoDisplay = document.getElementById('relatorioPeriodo');
+
+            let vendasFiltradas = vendas;
+            let periodoTexto = 'Todas as Vendas';
+
+            // Filtra por vendedora
+            if (vendedoraId !== 'todas') {
+                vendasFiltradas = vendasFiltradas.filter(v => v.vendedoraId === vendedoraId);
+            }
+
+            // Filtra por período e define o texto de exibição
+            const hoje = new Date();
+            const formatarDataParaTexto = (dataString) => {
+                const [ano, mes, dia] = dataString.split('-');
+                return `${dia}/${mes}/${ano}`;
+            };
+            
+            if (periodo !== 'all' && periodo !== 'custom') {
+                switch (periodo) {
+                    case 'day':
+                        vendasFiltradas = vendasFiltradas.filter(v => {
+                            const dataVenda = new Date(v.data + 'T00:00:00');
+                            return dataVenda.getFullYear() === hoje.getFullYear() && dataVenda.getMonth() === hoje.getMonth() && dataVenda.getDate() === hoje.getDate();
+                        });
+                        periodoTexto = `Relatório de: Hoje`;
+                        break;
+                    case 'week':
+                        const diaSemana = hoje.getDay();
+                        const primeiroDiaSemana = new Date(hoje);
+                        primeiroDiaSemana.setDate(hoje.getDate() - (diaSemana === 0 ? 6 : diaSemana - 1));
+                        primeiroDiaSemana.setHours(0, 0, 0, 0);
+                        const ultimoDiaSemana = new Date(primeiroDiaSemana);
+                        ultimoDiaSemana.setDate(primeiroDiaSemana.getDate() + 6);
+                        ultimoDiaSemana.setHours(23, 59, 59, 999);
+                        vendasFiltradas = vendasFiltradas.filter(v => {
+                            const dataVenda = new Date(v.data + 'T00:00:00');
+                            return dataVenda >= primeiroDiaSemana && dataVenda <= ultimoDiaSemana;
+                        });
+                        periodoTexto = `Relatório de: Esta Semana`;
+                        break;
+                    case 'month':
+                        vendasFiltradas = vendasFiltradas.filter(v => {
+                            const dataVenda = new Date(v.data + 'T00:00:00');
+                            return dataVenda.getFullYear() === hoje.getFullYear() && dataVenda.getMonth() === hoje.getMonth();
+                        });
+                        periodoTexto = `Relatório de: ${hoje.toLocaleString('pt-BR', { month: 'long', year: 'numeric' })}`;
+                        break;
+                    case 'year':
+                        vendasFiltradas = vendasFiltradas.filter(v => {
+                            const dataVenda = new Date(v.data + 'T00:00:00');
+                            return dataVenda.getFullYear() === hoje.getFullYear();
+                        });
+                        periodoTexto = `Relatório de: ${hoje.getFullYear()}`;
+                        break;
+                }
+            } else if (periodo === 'custom' && dataInicio && dataFim) {
+                const inicio = new Date(dataInicio + 'T00:00:00');
+                const fim = new Date(dataFim + 'T23:59:59');
+                vendasFiltradas = vendasFiltradas.filter(v => {
+                    const dataVenda = new Date(v.data + 'T00:00:00');
+                    return dataVenda >= inicio && dataVenda <= fim;
+                });
+                periodoTexto = `Relatório de: ${formatarDataParaTexto(dataInicio)} a ${formatarDataParaTexto(dataFim)}`;
+            } else {
+                periodoTexto = 'Relatório de: Todas as Vendas';
+            }
+
+            relatorioPeriodoDisplay.textContent = periodoTexto;
+            dadosFiltrados = calcularDesempenhoVendedoras(vendasFiltradas);
+            atualizarTabelaRelatorios();
+        }
+
+        function atualizarTabelaRelatorios() {
+            const tableBody = document.querySelector('#reportTable tbody');
+            tableBody.innerHTML = '';
+
+            const totalizadores = {
+                valorLiquido: 0,
+                consignado: 0,
+                total: 0,
+                vendas: 0,
+                pecas: 0,
+                atendimentos: 0,
+            };
+
+            if (dadosFiltrados.length > 0) {
+                document.getElementById('emptyRelatorios').classList.add('d-none');
+                document.getElementById('tableRelatorios').classList.remove('d-none');
+                dadosFiltrados.forEach(d => {
+                    const progressoClass = d.metaAtingida >= 100 ? 'bg-success' : d.metaAtingida >= 70 ? 'bg-primary' : d.metaAtingida >= 50 ? 'bg-warning' : 'bg-danger';
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${d.nome}</td>
+                        <td>${formatarMoeda(d.meta)}</td>
+                        <td>${formatarMoeda(d.valorLiquido)}</td>
+                        <td>${formatarMoeda(d.consignado)}</td>
+                        <td>${formatarMoeda(d.total)}</td>
+                        <td>
+                            <div class="progress">
+                                <div class="progress-bar ${progressoClass}" role="progressbar" style="width: ${Math.min(d.metaAtingida, 100)}%;" aria-valuenow="${d.metaAtingida}" aria-valuemin="0" aria-valuemax="100">
+                                    ${d.metaAtingida.toFixed(1)}%
+                                </div>
+                            </div>
+                        </td>
+                        <td>${d.vendas}</td>
+                        <td>${d.pecas}</td>
+                        <td>${d.atendimentos}</td>
+                        <td>${formatarMoeda(d.vendaMedia)}</td>
+                        <td>${d.itensPorVenda.toFixed(1)}</td>
+                        <td>${formatarMoeda(d.precoMedio)}</td>
+                        <td>${formatarMoeda(d.ticketMedio)}</td>
+                    `;
+                    tableBody.appendChild(row);
+
+                    totalizadores.valorLiquido += d.valorLiquido;
+                    totalizadores.consignado += d.consignado;
+                    totalizadores.total += d.total;
+                    totalizadores.vendas += d.vendas;
+                    totalizadores.pecas += d.pecas;
+                    totalizadores.atendimentos += d.atendimentos;
+                });
+
+                const totalMeta = dadosFiltrados.reduce((acc, d) => acc + d.meta, 0);
+                const totalMetaAtingida = totalMeta > 0 ? (totalizadores.valorLiquido / totalMeta) * 100 : 0;
+                const totalVendaMedia = totalizadores.vendas > 0 ? totalizadores.valorLiquido / totalizadores.vendas : 0;
+                const totalItensPorVenda = totalizadores.vendas > 0 ? totalizadores.pecas / totalizadores.vendas : 0;
+                const totalPrecoMedio = totalizadores.pecas > 0 ? totalizadores.valorLiquido / totalizadores.pecas : 0;
+                const totalTicketMedio = totalizadores.atendimentos > 0 ? totalizadores.total / totalizadores.atendimentos : 0;
+                
+                const totalRow = document.createElement('tr');
+                totalRow.classList.add('table-dark', 'fw-bold');
+                totalRow.innerHTML = `
+                    <td>Totais</td>
+                    <td>${formatarMoeda(totalMeta)}</td>
+                    <td>${formatarMoeda(totalizadores.valorLiquido)}</td>
+                    <td>${formatarMoeda(totalizadores.consignado)}</td>
+                    <td>${formatarMoeda(totalizadores.total)}</td>
+                    <td>
+                        <div class="progress">
+                            <div class="progress-bar" role="progressbar" style="width: ${Math.min(totalMetaAtingida, 100)}%;" aria-valuenow="${totalMetaAtingida}" aria-valuemin="0" aria-valuemax="100">
+                                ${totalMetaAtingida.toFixed(1)}%
+                            </div>
+                        </div>
+                    </td>
+                    <td>${totalizadores.vendas}</td>
+                    <td>${totalizadores.pecas}</td>
+                    <td>${totalizadores.atendimentos}</td>
+                    <td>${formatarMoeda(totalVendaMedia)}</td>
+                    <td>${totalItensPorVenda.toFixed(1)}</td>
+                    <td>${formatarMoeda(totalPrecoMedio)}</td>
+                    <td>${formatarMoeda(totalTicketMedio)}</td>
+                `;
+                tableBody.appendChild(totalRow);
+            } else {
+                document.getElementById('emptyRelatorios').classList.remove('d-none');
+                document.getElementById('tableRelatorios').classList.add('d-none');
+            }
+            atualizarGraficosRelatorios();
+        }
+
+        function atualizarGraficosRelatorios() {
+            const ctxDesempenho = document.getElementById('relatorioDesempenhoChart').getContext('2d');
+            if (relatorioDesempenhoChart) {
+                relatorioDesempenhoChart.destroy();
+            }
+
+            if (dadosFiltrados.length > 0) {
+                relatorioDesempenhoChart = new Chart(ctxDesempenho, {
+                    type: 'bar',
+                    data: {
+                        labels: dadosFiltrados.map(d => d.nome),
+                        datasets: [
+                            {
+                                label: 'Valor Líquido',
+                                data: dadosFiltrados.map(d => d.valorLiquido),
+                                backgroundColor: 'rgba(255, 215, 0, 0.7)',
+                                borderColor: 'rgba(255, 215, 0, 1)',
+                                borderWidth: 1
+                            },
+                            {
+                                label: 'Consignado',
+                                data: dadosFiltrados.map(d => d.consignado),
+                                backgroundColor: 'rgba(184, 134, 11, 0.7)',
+                                borderColor: 'rgba(184, 134, 11, 1)',
+                                borderWidth: 1
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: function(value) {
+                                        return 'R$ ' + value.toLocaleString('pt-BR', {maximumFractionDigits: 0});
+                                    }
+                                }
+                            }
+                        },
+                        plugins: {
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return context.dataset.label + ': ' + formatarMoeda(context.raw);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+                document.getElementById('chart-container-desempenho').style.display = 'block';
+            } else {
+                document.getElementById('chart-container-desempenho').style.display = 'none';
+            }
+
+            const ctxDistribuicao = document.getElementById('relatorioDistribuicaoChart').getContext('2d');
+            if (relatorioDistribuicaoChart) {
+                relatorioDistribuicaoChart.destroy();
+            }
+
+            if (dadosFiltrados.length > 0) {
+                const totalVendas = dadosFiltrados.reduce((acc, d) => acc + d.valorLiquido + d.consignado, 0);
+                if (totalVendas > 0) {
+                    relatorioDistribuicaoChart = new Chart(ctxDistribuicao, {
+                        type: 'doughnut',
+                        data: {
+                            labels: dadosFiltrados.map(d => d.nome),
+                            datasets: [{
+                                data: dadosFiltrados.map(d => d.valorLiquido + d.consignado),
+                                backgroundColor: [
+                                    'rgba(255, 215, 0, 0.7)',
+                                    'rgba(184, 134, 11, 0.7)',
+                                    'rgba(0, 0, 0, 0.7)',
+                                    'rgba(230, 57, 70, 0.7)',
+                                    'rgba(111, 66, 193, 0.7)',
+                                    'rgba(32, 201, 151, 0.7)',
+                                    'rgba(250, 176, 5, 0.7)'
+                                ],
+                                borderWidth: 1
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                tooltip: {
+                                    callbacks: {
+                                        label: function(context) {
+                                            const value = context.raw;
+                                            const percentage = ((value / totalVendas) * 100).toFixed(1);
+                                            return `${context.label}: ${formatarMoeda(value)} (${percentage}%)`;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    });
+                    document.getElementById('chart-container-distribuicao').style.display = 'block';
+                } else {
+                    document.getElementById('chart-container-distribuicao').style.display = 'none';
+                }
+            } else {
+                document.getElementById('chart-container-distribuicao').style.display = 'none';
+            }
+        }
+
+        function atualizarRelatorios() {
+            document.getElementById('filtroVendedora').value = 'todas';
+            document.getElementById('filtroPeriodo').value = 'all';
+            document.getElementById('dataInicio').value = '';
+            document.getElementById('dataFim').value = '';
+            document.getElementById('dataInicio').disabled = true;
+            document.getElementById('dataFim').disabled = true;
+            filtrarRelatorios();
+        }
+
+        // Eventos
+        document.getElementById('exportDashboardPdf').addEventListener('click', exportarDashboardPDF);
+        document.getElementById('exportRelatoriosPdf').addEventListener('click', exportarRelatoriosPDF);
+        document.getElementById('salvarVendedora').addEventListener('click', salvarVendedora);
+        document.getElementById('salvarVenda').addEventListener('click', salvarVenda);
+        document.getElementById('confirmDelete').addEventListener('click', confirmarExclusao);
+        document.getElementById('exportBackup').addEventListener('click', exportarBackup);
+        document.getElementById('backupFile').addEventListener('change', importarBackup);
+        document.getElementById('addVendedoraModal').addEventListener('hidden.bs.modal', function() {
+            document.getElementById('formVendedora').reset();
+            document.getElementById('vendedoraId').value = '';
+        });
+        document.getElementById('addVendaModal').addEventListener('hidden.bs.modal', function() {
+            document.getElementById('formVenda').reset();
+            document.getElementById('vendaId').value = '';
+        });
+
+        document.getElementById('dashboardLink').addEventListener('click', function() {
+            mostrarSecao('dashboardSection');
+            atualizarLinksAtivos(this);
+            atualizarDashboard();
+        });
+        document.getElementById('vendedorasLink').addEventListener('click', function() {
+            mostrarSecao('vendedorasSection');
+            atualizarLinksAtivos(this);
+            atualizarListaVendedoras();
+        });
+        document.getElementById('vendasLink').addEventListener('click', function() {
+            mostrarSecao('vendasSection');
+            atualizarLinksAtivos(this);
+            atualizarListaVendas();
+        });
+        document.getElementById('relatoriosLink').addEventListener('click', function() {
+            mostrarSecao('relatoriosSection');
+            atualizarLinksAtivos(this);
+            atualizarRelatorios();
+        });
+        document.getElementById('configuracoesLink').addEventListener('click', function() {
+            mostrarSecao('configuracoesSection');
+            atualizarLinksAtivos(this);
+        });
+        document.getElementById('dashboardBrandLink').addEventListener('click', function() {
+            mostrarSecao('dashboardSection');
+            atualizarLinksAtivos(document.getElementById('dashboardLink'));
+            atualizarDashboard();
+        });
+
+        document.getElementById('periodFilter').addEventListener('change', atualizarDashboard);
+
+        // Eventos da Calculadora
+        const calculatorModal = document.getElementById('calculatorModal');
+        const applyResultBtn = document.getElementById('applyCalculatorResult');
+        const modal = new bootstrap.Modal(calculatorModal);
+        
+        document.querySelectorAll('.calculator-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                currentCalculatorField = this.getAttribute('data-field');
+                const inputValue = document.getElementById(currentCalculatorField).value;
+                resetCalculator();
+                if(inputValue) {
+                    calculator.displayValue = inputValue;
+                }
+                updateCalculatorDisplay();
+                modal.show();
+            });
+        });
+        
+        const calculator = {
+            displayValue: '0',
+            firstOperand: null,
+            waitingForSecondOperand: false,
+            operator: null,
+        };
+
+        function inputDigit(digit) {
+            const { displayValue, waitingForSecondOperand } = calculator;
+            if (waitingForSecondOperand === true) {
+                calculator.displayValue = digit;
+                calculator.waitingForSecondOperand = false;
+            } else {
+                calculator.displayValue = displayValue === '0' ? digit : displayValue + digit;
+            }
+            updateCalculatorDisplay();
+        }
+
+        function inputDecimal(dot) {
+            if (calculator.waitingForSecondOperand === true) {
+                calculator.displayValue = '0.';
+                calculator.waitingForSecondOperand = false;
+                return;
+            }
+            if (!calculator.displayValue.includes(dot)) {
+                calculator.displayValue += dot;
+            }
+            updateCalculatorDisplay();
+        }
+
+        function handleOperator(nextOperator) {
+            const { firstOperand, displayValue, operator } = calculator;
+            const inputValue = parseFloat(displayValue);
+            if (operator && calculator.waitingForSecondOperand) {
+                calculator.operator = nextOperator;
+                return;
+            }
+            if (firstOperand === null && !isNaN(inputValue)) {
+                calculator.firstOperand = inputValue;
+            } else if (operator) {
+                const result = operate(firstOperand, inputValue, operator);
+                calculator.displayValue = `${parseFloat(result.toFixed(7))}`;
+                calculator.firstOperand = result;
+            }
+            calculator.waitingForSecondOperand = true;
+            calculator.operator = nextOperator;
+            updateCalculatorDisplay();
+        }
+
+        function operate(firstOperand, secondOperand, operator) {
+            if (operator === '+') return firstOperand + secondOperand;
+            if (operator === '-') return firstOperand - secondOperand;
+            if (operator === '*') return firstOperand * secondOperand;
+            return secondOperand;
+        }
+
+        function resetCalculator() {
+            calculator.displayValue = '0';
+            calculator.firstOperand = null;
+            calculator.waitingForSecondOperand = false;
+            calculator.operator = null;
+        }
+
+        function updateCalculatorDisplay() {
+            const display = document.getElementById('calculatorDisplay');
+            display.value = calculator.displayValue;
+        }
+
+        calculatorModal.addEventListener('click', (event) => {
+            if (!event.target.matches('[data-calc]')) return;
+            const key = event.target.getAttribute('data-calc');
+            if (key === 'clear') {
+                resetCalculator();
+                updateCalculatorDisplay();
+            } else if (key === '=') {
+                handleOperator('=');
+            } else if (key === '.') {
+                inputDecimal(key);
+            } else if (['+', '-', '*'].includes(key)) {
+                handleOperator(key);
+            } else {
+                inputDigit(key);
+            }
+        });
+
+        applyResultBtn.addEventListener('click', () => {
+            const result = parseFloat(calculator.displayValue);
+            if (!isNaN(result)) {
+                document.getElementById(currentCalculatorField).value = result;
+            }
+            modal.hide();
+        });
+
+        document.getElementById('aplicarFiltro').addEventListener('click', filtrarRelatorios);
+        document.getElementById('filtroPeriodo').addEventListener('change', function() {
+            const isCustom = this.value === 'custom';
+            document.getElementById('dataInicio').disabled = !isCustom;
+            document.getElementById('dataFim').disabled = !isCustom;
+        });
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('dataInicio').disabled = true;
+            document.getElementById('dataFim').disabled = true;
+            document.getElementById('filtroPeriodo').value = 'all';
+            atualizarTudo();
+            const activeLink = document.getElementById('dashboardLink');
+            if(activeLink) {
+                activeLink.classList.add('active');
+            }
+        });
+
+        function mostrarSecao(secaoId) {
+            document.querySelectorAll('.main-content > div').forEach(secao => {
+                secao.style.display = 'none';
+            });
+            document.getElementById(secaoId).style.display = 'block';
+        }
+
+        function atualizarLinksAtivos(linkAtivo) {
+            document.querySelectorAll('.menu-card').forEach(link => {
+                link.classList.remove('active');
+            });
+            if (linkAtivo) {
+                linkAtivo.classList.add('active');
+            }
+        }
+    </script>
+</body>
+</html>
